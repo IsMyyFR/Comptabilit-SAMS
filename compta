@@ -1,0 +1,144 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { motion } from "framer-motion";
+
+export default function ComptabiliteSite() {
+  const [transactions, setTransactions] = useState([]);
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [type, setType] = useState("entree");
+  const [motif, setMotif] = useState("");
+
+  const addTransaction = () => {
+    if (!description || !amount || !motif) return;
+
+    const parsedAmount = parseFloat(amount);
+
+    const newTransaction = {
+      id: Date.now(),
+      description,
+      motif,
+      type,
+      amount: type === "sortie" ? -Math.abs(parsedAmount) : Math.abs(parsedAmount),
+    };
+
+    setTransactions([...transactions, newTransaction]);
+    setDescription("");
+    setAmount("");
+    setMotif("");
+  };
+
+  const total = transactions.reduce((acc, t) => acc + t.amount, 0);
+  const totalEntrees = transactions
+    .filter((t) => t.type === "entree")
+    .reduce((acc, t) => acc + t.amount, 0);
+  const totalSorties = transactions
+    .filter((t) => t.type === "sortie")
+    .reduce((acc, t) => acc + t.amount, 0);
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      <motion.h1
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-3xl font-bold mb-6 text-center"
+      >
+        Tableau de Comptabilité
+      </motion.h1>
+
+      <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <Card className="rounded-2xl shadow-md">
+          <CardContent className="p-4">
+            <p className="text-sm text-gray-500">Total Général</p>
+            <p className="text-2xl font-semibold">{total.toFixed(2)} €</p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl shadow-md">
+          <CardContent className="p-4">
+            <p className="text-sm text-gray-500">Total Entrées</p>
+            <p className="text-2xl font-semibold text-green-600">
+              {totalEntrees.toFixed(2)} €
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl shadow-md">
+          <CardContent className="p-4">
+            <p className="text-sm text-gray-500">Total Sorties</p>
+            <p className="text-2xl font-semibold text-red-600">
+              {totalSorties.toFixed(2)} €
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="rounded-2xl shadow-md mb-8">
+        <CardContent className="p-6 grid md:grid-cols-5 gap-4">
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="border rounded-2xl px-3 py-2"
+          >
+            <option value="entree">Entrée d'argent</option>
+            <option value="sortie">Sortie d'argent</option>
+          </select>
+
+          <Input
+            placeholder="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+
+          <Input
+            placeholder="Motif (raison)"
+            value={motif}
+            onChange={(e) => setMotif(e.target.value)}
+          />
+
+          <Input
+            type="number"
+            placeholder="Montant (€)"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+
+          <Button onClick={addTransaction} className="rounded-2xl">
+            Ajouter
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4">
+        {transactions.map((t) => (
+          <motion.div
+            key={t.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Card className="rounded-2xl shadow-sm">
+              <CardContent className="p-4 flex justify-between items-center">
+                <div>
+                  <p className="font-medium">{t.description}</p>
+                  <p className="text-sm text-gray-500">Motif : {t.motif}</p>
+                  <p className="text-xs text-gray-400">
+                    {t.type === "entree" ? "Entrée" : "Sortie"}
+                  </p>
+                </div>
+                <span
+                  className={
+                    t.amount >= 0 ? "text-green-600 font-semibold" : "text-red-600 font-semibold"
+                  }
+                >
+                  {t.amount.toFixed(2)} €
+                </span>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
